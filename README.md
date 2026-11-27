@@ -1,0 +1,54 @@
+# nvim-ansible-vault
+
+Encrypt and decrypt inline Ansible Vault (`!vault |`) values from Neovim, using the vault password setup your `ansible.cfg` already has.
+
+- **encrypt**: the `key: value` on the cursor line, or the visual selection, becomes a `!vault |` block
+- **decrypt**: the `!vault |` block under the cursor is replaced by its value, in place
+- **copy**: the `!vault |` block under the cursor is decrypted to the system clipboard; the buffer is left alone
+
+`ansible-vault` runs from the nearest directory holding `ansible.cfg`, so `vault_password_file`,
+`vault_identity_list` and `ANSIBLE_VAULT_PASSWORD_FILE` work as they do on the command line.
+Plaintext is passed over stdin only: never as a command-line argument or a temp file.
+
+## Requirements
+
+- Neovim 0.11+
+- `ansible-vault` on `PATH`
+
+## Install
+
+lazy.nvim:
+
+```lua
+{ "Himpoke/nvim-ansible-vault" }
+```
+
+The plugin sets no keymaps. For example:
+
+```lua
+local vault = require("ansible_vault")
+vim.keymap.set({ "n", "x" }, "<leader>ve", vault.encrypt, { desc = "Ansible vault [E]ncrypt" })
+vim.keymap.set("n", "<leader>vd", vault.decrypt, { desc = "Ansible vault [D]ecrypt in place" })
+vim.keymap.set("n", "<leader>vc", vault.copy, { desc = "Ansible vault [C]opy decrypted to clipboard" })
+```
+
+## Behaviour
+
+- **encrypt, normal mode**: takes the scalar after `key: ` on the cursor line. Surrounding quotes are dropped
+  (`'it''s'` becomes `it's`) and a trailing `# comment` is kept. Block scalars (`|`, `>`) and
+  double-quoted values with escapes are refused: select those in visual mode.
+- **encrypt, visual mode** (characterwise only): encrypts exactly the selected text.
+- **decrypt**: single-line values are written plain when YAML can't misread them, otherwise single-quoted,
+  so `true` or `0123` stay strings. Multi-line values become a `|` block scalar.
+- Every operation is one undo step.
+
+## Caveats
+
+- After **decrypt**, the plaintext is in the buffer: saving writes it to disk.
+- After **encrypt**, the plaintext is still in the undo history (and possibly the swap file) until the buffer is closed.
+- **copy** leaves the value in the clipboard; clipboard managers may keep a history of it.
+- Whole-file vaults (`ansible-vault encrypt file.yml`) are not handled.
+
+## License
+
+MIT
