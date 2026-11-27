@@ -23,6 +23,19 @@ lazy.nvim:
 { "Himpoke/nvim-ansible-vault" }
 ```
 
+Options (all optional; lazy.nvim passes `opts` to `setup()`):
+
+```lua
+{
+  "Himpoke/nvim-ansible-vault",
+  opts = {
+    clipboard_timeout = 45, -- seconds until `copy` clears the clipboard; 0 (default) = never
+  },
+}
+```
+
+Without lazy.nvim: `require("ansible_vault").setup({ clipboard_timeout = 45 })`.
+
 The plugin sets no keymaps. For example:
 
 ```lua
@@ -46,7 +59,8 @@ vim.keymap.set("n", "<leader>vc", vault.copy, { desc = "Ansible vault [C]opy dec
 
 - After **decrypt**, the plaintext is in the buffer: saving writes it to disk.
 - After **encrypt**, the plaintext is still in the undo history (and possibly the swap file) until the buffer is closed.
-- **copy** leaves the value in the clipboard; clipboard managers may keep a history of it.
+- **copy** leaves the value in the clipboard unless `clipboard_timeout` is set; clipboard managers may keep a history of it either way.
+  The clear is skipped if the clipboard no longer holds the copied value.
 - Whole-file vaults (`ansible-vault encrypt file.yml`) are not handled.
 
 ## License
