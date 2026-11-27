@@ -176,9 +176,11 @@ function M.decrypt()
   local s, e = header:find("!vault%s*|")
   local head, tail = header:sub(1, s - 1), header:sub(e + 1)
 
-  local new
+  local new, cursor -- cursor: (1,0)-indexed first character of the value
   if not b.plain:find("\n") then
-    new = { head .. yaml_scalar(b.plain) .. tail }
+    local value = yaml_scalar(b.plain)
+    new = { head .. value .. tail }
+    cursor = { b.header + 1, #head + (value ~= b.plain and 1 or 0) } -- skip the opening quote
   else
     local indent = b.lines[b.header + 2]:match("^%s*")
     local chomp = b.plain:sub(-2) == "\n\n" and "+" or b.plain:sub(-1) == "\n" and "" or "-"
@@ -188,8 +190,10 @@ function M.decrypt()
     for _, l in ipairs(vim.split(body, "\n", { plain = true })) do
       table.insert(new, l == "" and "" or indent .. l)
     end
+    cursor = { b.header + 2, #indent }
   end
   vim.api.nvim_buf_set_lines(0, b.header, b.last + 1, true, new)
+  vim.api.nvim_win_set_cursor(0, cursor)
 end
 
 function M.copy()

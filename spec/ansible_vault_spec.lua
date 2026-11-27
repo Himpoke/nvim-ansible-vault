@@ -206,6 +206,25 @@ describe("decrypt", function()
     assert.same({ "  - pw: |", "      a", "      b" }, decrypt("a\nb\n", lines))
   end)
 
+  describe("puts the cursor on the value's first character", function()
+    local function cursor() return vim.api.nvim_win_get_cursor(0) end
+
+    it("plain", function()
+      decrypt("secret", vim.list_extend({ "a: 1" }, vaulted("pw: !vault |", "  ")), 4)
+      assert.same({ 2, 4 }, cursor())
+    end)
+
+    it("quoted: inside the quote", function()
+      decrypt("true")
+      assert.same({ 1, 5 }, cursor())
+    end)
+
+    it("block scalar: first body line", function()
+      decrypt("a\nb\n", vaulted("  - pw: !vault |", "      "))
+      assert.same({ 2, 6 }, cursor())
+    end)
+  end)
+
   it("is one undo step", function()
     decrypt("a\nb\n")
     vim.cmd("silent undo")
