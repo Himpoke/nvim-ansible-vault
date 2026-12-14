@@ -40,17 +40,20 @@ end
 local function warn(message)
   notify(message, vim.log.levels.WARN)
 end
+local function error(message)
+  notify(message, vim.log.levels.ERROR)
+end
 
 local function vault(args, input)
   local cwd = vim.fs.root(0, "ansible.cfg") or vim.fn.getcwd()
   local cmd = vim.list_extend({ "ansible-vault" }, args)
   local res = vim.system(cmd, { cwd = cwd, stdin = input, text = true }):wait(TIMEOUT_MS)
   if res.code == 124 then
-    notify("timed out: no vault password configured in " .. cwd .. "?", vim.log.levels.ERROR)
+    error("timed out: no vault password configured in " .. cwd .. "?")
     return nil
   end
   if res.code ~= 0 then
-    notify(vim.trim(res.stderr or ""), vim.log.levels.ERROR)
+    error(vim.trim(res.stderr or ""))
     return nil
   end
   return res.stdout
