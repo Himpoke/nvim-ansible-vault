@@ -10,6 +10,16 @@ Encrypt and decrypt inline Ansible Vault (`!vault |`) values from Neovim, using 
 `vault_identity_list` and `ANSIBLE_VAULT_PASSWORD_FILE` work as they do on the command line.
 Plaintext is passed over stdin only: never as a command-line argument or a temp file.
 
+## AI usage
+
+The initial implementation was done as a quick call to have exactly the features documented. The
+initial code is not clean or well-written, but it does the job.
+The plan is to make future improvements by hand, while still using AI for code reviews, writing
+issues etc.
+
+If you have objections against using AI, I fully respect that, but that will not change this
+repository.
+
 ## Requirements
 
 - Neovim 0.11+
