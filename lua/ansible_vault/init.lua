@@ -35,7 +35,10 @@ end
 
 local function notify(message, level)
   level = level or vim.log.levels.INFO
-  return vim.notify("ansible-vault: " .. message, level)
+  vim.notify("ansible-vault: " .. message, level)
+end
+local function warn(message)
+  notify(message, vim.log.levels.WARN)
 end
 
 local function vault(args, input)
