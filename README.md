@@ -78,13 +78,6 @@ vim.keymap.set("n", "<leader>vc", vault.copy, { desc = "Ansible vault [C]opy dec
 Tests use [busted](https://lunarmodules.github.io/busted/) on Neovim via [nlua](https://github.com/mfussenegger/nlua);
 `ansible-vault` is stubbed.
 
-```sh
-luarocks install --local busted
-luarocks install --local nlua
-eval "$(luarocks path --lua-version 5.1 --bin)"
-busted
-```
-
 ## License
 
 MIT
