@@ -21,26 +21,21 @@ local YAML_RESERVED = {
 }
 
 local config = {
-  clipboard_timeout_ms = 0, -- seconds before `copy` clears the clipboard; 0 = never
+  clipboard_timeout = 0, -- seconds before `copy` clears the clipboard; 0 = never
 }
 
 function M.setup(options)
   options = options or {}
-  local timeout = options.clipboard_timeout_ms
+  local timeout = options.clipboard_timeout
   if timeout ~= nil and (type(timeout) ~= "number" or timeout < 0) then
-    error("ansible-vault: clipboard_timeout_ms must be a number >= 0")
+    error("ansible-vault: clipboard_timeout must be a number >= 0")
   end
   config = vim.tbl_extend("force", config, options)
 end
 
-local function notify(message)
-  return vim.notify(format_notify_string(message))
-end
-local function warn(message)
-  return vim.notify(format_notify_string(message), vim.log.levels.WARN)
-end
-local function format_notify_string(message)
-  return "ansible-vault: " .. message
+local function notify(message, level)
+  level = level or vim.log.levels.INFO
+  return vim.notify("ansible-vault: " .. message, level)
 end
 
 local function vault(args, input)
@@ -48,11 +43,11 @@ local function vault(args, input)
   local cmd = vim.list_extend({ "ansible-vault" }, args)
   local res = vim.system(cmd, { cwd = cwd, stdin = input, text = true }):wait(TIMEOUT_MS)
   if res.code == 124 then
-    vim.notify("ansible-vault timed out: no vault password configured in " .. cwd .. "?", vim.log.levels.ERROR)
+    notify("timed out: no vault password configured in " .. cwd .. "?", vim.log.levels.ERROR)
     return nil
   end
   if res.code ~= 0 then
-    vim.notify("ansible-vault: " .. vim.trim(res.stderr or ""), vim.log.levels.ERROR)
+    notify(vim.trim(res.stderr or ""), vim.log.levels.ERROR)
     return nil
   end
   return res.stdout
@@ -213,11 +208,11 @@ function M.copy()
   local b = decrypt_block()
   if not b then return end
   vim.fn.setreg("+", b.plain)
-  local t = config.clipboard_timeout_ms
+  local t = config.clipboard_timeout
   if t == 0 then
     return notify("decrypted to clipboard")
   end
-  vim.notify(("ansible-vault: decrypted to clipboard, clearing in %ds"):format(t))
+  notify(("decrypted to clipboard, clearing in %ds"):format(t))
   vim.defer_fn(function()
     -- leave it alone if something else was copied meanwhile
     if vim.fn.getreg("+") == b.plain then vim.fn.setreg("+", "") end
