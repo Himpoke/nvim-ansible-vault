@@ -7,27 +7,40 @@
 
 local M = {}
 
-local config = {
-  clipboard_timeout = 0, -- seconds before `copy` clears the clipboard; 0 = never
-}
-
-function M.setup(opts)
-  opts = opts or {}
-  local t = opts.clipboard_timeout
-  if t ~= nil and (type(t) ~= "number" or t < 0) then
-    error("ansible-vault: clipboard_timeout must be a number >= 0")
-  end
-  config = vim.tbl_extend("force", config, opts)
-end
-
 local TIMEOUT_MS = 10000
 local YAML_RESERVED = {
-  ["true"] = true, ["false"] = true, yes = true, no = true, on = true, off = true,
-  y = true, n = true, null = true,
+  ["true"] = true,
+  ["false"] = true,
+  yes = true,
+  no = true,
+  on = true,
+  off = true,
+  y = true,
+  n = true,
+  null = true,
 }
 
-local function warn(msg)
-  vim.notify("ansible-vault: " .. msg, vim.log.levels.WARN)
+local config = {
+  clipboard_timeout_ms = 0, -- seconds before `copy` clears the clipboard; 0 = never
+}
+
+function M.setup(options)
+  options = options or {}
+  local timeout = options.clipboard_timeout_ms
+  if timeout ~= nil and (type(timeout) ~= "number" or timeout < 0) then
+    error("ansible-vault: clipboard_timeout_ms must be a number >= 0")
+  end
+  config = vim.tbl_extend("force", config, options)
+end
+
+local function notify(message)
+  return vim.notify(format_notify_string(message))
+end
+local function warn(message)
+  return vim.notify(format_notify_string(message), vim.log.levels.WARN)
+end
+local function format_notify_string(message)
+  return "ansible-vault: " .. message
 end
 
 local function vault(args, input)
@@ -200,9 +213,9 @@ function M.copy()
   local b = decrypt_block()
   if not b then return end
   vim.fn.setreg("+", b.plain)
-  local t = config.clipboard_timeout
+  local t = config.clipboard_timeout_ms
   if t == 0 then
-    return vim.notify("ansible-vault: decrypted to clipboard")
+    return notify("decrypted to clipboard")
   end
   vim.notify(("ansible-vault: decrypted to clipboard, clearing in %ds"):format(t))
   vim.defer_fn(function()
