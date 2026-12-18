@@ -27,9 +27,6 @@ jobs:
               with:
                   neovim: true
                   version: ${{ matrix.nvim_version }}
-            - uses: nvim-neorocks/nvim-busted-action@v1.2.0
-              with:
-                  nvim_version: ${{ matrix.nvim_version }}
             - uses: leafo/gh-actions-lua@v13
               with:
                 luaVersion: "5.1"
