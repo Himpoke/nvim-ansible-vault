@@ -19,6 +19,7 @@ jobs:
                     - v0.12.7
                     - v0.13.0
                     - stable
+                    - nightly
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v7
