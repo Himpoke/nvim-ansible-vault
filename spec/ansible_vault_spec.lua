@@ -1,5 +1,7 @@
 -- ansible-vault never runs: vim.system is stubbed per test.
 
+---@diagnostic disable: duplicate-set-field
+
 local clipboard = {}
 vim.g.clipboard = {
   name = "spec",
@@ -293,7 +295,7 @@ end)
 
 describe("setup", function()
   it("accepts no opts", function()
-    assert.has_no.errors(function() vault.setup() end)
+    assert.has_no.error(function() vault.setup() end)
   end)
 
   for _, bad in ipairs({ -1, "45" }) do
