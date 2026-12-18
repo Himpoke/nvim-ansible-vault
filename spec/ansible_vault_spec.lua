@@ -305,4 +305,9 @@ describe("setup", function()
       assert.matches("a number >= 0", err, 1, true)
     end)
   end
+
+  it("rejects unknown keys", function()
+    local ok = pcall(vault.setup, { unknown_key = "mistake" })
+    assert.matches("unknown option: unknown_key",notes[1].msg)
+  end)
 end)
