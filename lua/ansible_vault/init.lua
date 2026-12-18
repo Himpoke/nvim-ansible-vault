@@ -21,7 +21,7 @@ local YAML_RESERVED = {
 
 local config = {
   clipboard_timeout = 0, -- seconds before `copy` clears the clipboard; 0 = never
-  command_timeout_ms = 10000
+  command_timeout_ms = 10000 -- max duration of an ansible-vault command
 }
 
 local function notify(message, level)

@@ -40,6 +40,7 @@ Options (all optional; lazy.nvim passes `opts` to `setup()`):
   "Himpoke/nvim-ansible-vault",
   opts = {
     clipboard_timeout = 45, -- seconds until `copy` clears the clipboard; 0 (default) = never
+    command_timeout_ms = 10000,
   },
 }
 ```
