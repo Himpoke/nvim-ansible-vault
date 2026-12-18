@@ -7,7 +7,6 @@
 
 local M = {}
 
-local TIMEOUT_MS = 10000
 local YAML_RESERVED = {
   ["true"] = true,
   ["false"] = true,
@@ -22,14 +21,19 @@ local YAML_RESERVED = {
 
 local config = {
   clipboard_timeout = 0, -- seconds before `copy` clears the clipboard; 0 = never
+  command_timeout_ms = 10000
 }
 
 function M.setup(options)
   options = options or {}
-  local timeout = options.clipboard_timeout
-  if timeout ~= nil and (type(timeout) ~= "number" or timeout < 0) then
-    error("ansible-vault: clipboard_timeout must be a number >= 0")
+
+  local function non_negative_number(num)
+    return type(num) == "number" and num >= 0
   end
+
+  vim.validate('clipboard_timeout', options.clipboard_timeout, non_negative_number, true, "a number >= 0")
+  vim.validate('command_timeout_ms', options.command_timeout_ms, non_negative_number, true, "a number >= 0")
+
   config = vim.tbl_extend("force", config, options)
 end
 
@@ -44,10 +48,13 @@ local function error(message)
   notify(message, vim.log.levels.ERROR)
 end
 
+-- Run the actual ansible-vault command
 local function vault(args, input)
   local cwd = vim.fs.root(0, "ansible.cfg") or vim.fn.getcwd()
   local cmd = vim.list_extend({ "ansible-vault" }, args)
-  local res = vim.system(cmd, { cwd = cwd, stdin = input, text = true }):wait(TIMEOUT_MS)
+
+  local res = vim.system(cmd, { cwd = cwd, stdin = input, text = true }):wait(config.command_timeout_ms)
+
   if res.code == 124 then
     error("timed out: no vault password configured in " .. cwd .. "?")
     return nil
