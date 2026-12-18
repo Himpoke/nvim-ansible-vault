@@ -1,6 +1,7 @@
 # nvim-ansible-vault
 
 [![Tests](https://github.com/Himpoke/nvim-ansible-vault/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Himpoke/nvim-ansible-vault/actions/workflows/test.yml)
+[![Linter](https://github.com/Himpoke/nvim-ansible-vault/actions/workflows/linter.yml/badge.svg?branch=main)](https://github.com/Himpoke/nvim-ansible-vault/actions/workflows/linter.yml)
 ![Neovim 0.11+](https://img.shields.io/badge/Neovim-0.11%2B-green?logo=neovim)
 
 
