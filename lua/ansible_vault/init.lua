@@ -24,19 +24,6 @@ local config = {
   command_timeout_ms = 10000
 }
 
-function M.setup(options)
-  options = options or {}
-
-  local function non_negative_number(num)
-    return type(num) == "number" and num >= 0
-  end
-
-  vim.validate('clipboard_timeout', options.clipboard_timeout, non_negative_number, true, "a number >= 0")
-  vim.validate('command_timeout_ms', options.command_timeout_ms, non_negative_number, true, "a number >= 0")
-
-  config = vim.tbl_extend("force", config, options)
-end
-
 local function notify(message, level)
   level = level or vim.log.levels.INFO
   vim.notify("ansible-vault: " .. message, level)
@@ -47,6 +34,27 @@ end
 local function error(message)
   notify(message, vim.log.levels.ERROR)
 end
+
+function M.setup(options)
+  options = options or {}
+
+  local function non_negative_number(num)
+    return type(num) == "number" and num >= 0
+  end
+
+  vim.validate('clipboard_timeout', options.clipboard_timeout, non_negative_number, true, "a number >= 0")
+  vim.validate('command_timeout_ms', options.command_timeout_ms, non_negative_number, true, "a number >= 0")
+
+  for key in options.pairs() do
+    if config[key] == nil then
+      warn("unknown option: " .. key)
+    end
+  end
+
+
+  config = vim.tbl_extend("force", config, options)
+end
+
 
 -- Run the actual ansible-vault command
 local function vault(args, input)
