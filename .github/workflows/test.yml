@@ -21,6 +21,7 @@ jobs:
                     - stable
                     - nightly
         runs-on: ubuntu-latest
+        continue-on-error: ${{ matrix.nmvim_version == 'nightly' }}
         steps:
             - uses: actions/checkout@v7
             - uses: rhysd/action-setup-vim@v1
