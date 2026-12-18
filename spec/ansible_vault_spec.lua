@@ -303,11 +303,11 @@ describe("setup", function()
     it("rejects clipboard_timeout = " .. vim.inspect(bad), function()
       local ok, err = pcall(vault.setup, { clipboard_timeout = bad })
       assert.is_false(ok)
-      assert.matches("a number >= 0", err, 1, true)
+      assert.matches("clipboard_timeout: expected a number >= 0", err, 1, true)
     end)
   end
 
-  it("rejects unknown keys", function()
+  it("warns about unknown setup keys", function()
     pcall(vault.setup, { unknown_key = "mistake" })
     assert.matches("unknown option: unknown_key",notes[1].msg)
   end)
