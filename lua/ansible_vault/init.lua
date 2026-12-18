@@ -45,7 +45,7 @@ function M.setup(options)
   vim.validate('clipboard_timeout', options.clipboard_timeout, non_negative_number, true, "a number >= 0")
   vim.validate('command_timeout_ms', options.command_timeout_ms, non_negative_number, true, "a number >= 0")
 
-  for key in options.pairs() do
+  for key in pairs(options) do
     if config[key] == nil then
       warn("unknown option: " .. key)
     end

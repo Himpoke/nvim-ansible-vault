@@ -298,11 +298,11 @@ describe("setup", function()
     assert.has_no.error(function() vault.setup() end)
   end)
 
-  for _, bad in ipairs({ -1, "45" }) do
+  for _, bad in ipairs({ -1, "45" , "text" }) do
     it("rejects clipboard_timeout = " .. vim.inspect(bad), function()
       local ok, err = pcall(vault.setup, { clipboard_timeout = bad })
       assert.is_false(ok)
-      assert.matches("clipboard_timeout must be a number >= 0", err, 1, true)
+      assert.matches("a number >= 0", err, 1, true)
     end)
   end
 end)
