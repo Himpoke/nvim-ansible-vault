@@ -1,0 +1,38 @@
+name: Tests
+
+permissions:
+  contents: read
+
+on:
+    push:
+        branches:
+            - "main"
+    pull_request:
+
+jobs:
+    tests:
+        strategy:
+            fail-fast: false
+            matrix:
+                nvim_version:
+                    - v0.11.7
+                    - v0.12.7
+                    - v0.13.0
+                    - stable
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: rhysd/action-setup-vim@v1
+              with:
+                  neovim: true
+                  version: ${{ matrix.nvim_version }}
+            - uses: nvim-neorocks/nvim-busted-action@v1.2.0
+              with:
+                  nvim_version: ${{ matrix.nvim_version }}
+            - uses: leafo/gh-actions-lua@v13
+              with:
+                luaVersion: "5.1"
+            - uses: leafo/gh-actions-luarocks@v6
+            - run: luarocks install busted
+            - run: luarocks install nlua
+            - run: busted

@@ -1,5 +1,9 @@
 # nvim-ansible-vault
 
+[![Tests](https://github.com/Himpoke/nvim-ansible-vault/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Himpoke/nvim-ansible-vault/actions/workflows/test.yml)
+![Neovim 0.11+](https://img.shields.io/badge/Neovim-0.11%2B-green?logo=neovim)
+
+
 Encrypt and decrypt inline Ansible Vault (`!vault |`) values from Neovim, using the vault password setup your `ansible.cfg` already has.
 
 - **encrypt**: the `key: value` on the cursor line, or the visual selection, becomes a `!vault |` block
