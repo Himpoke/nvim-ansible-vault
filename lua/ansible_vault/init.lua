@@ -28,10 +28,10 @@ local function notify(message, level)
   level = level or vim.log.levels.INFO
   vim.notify("ansible-vault: " .. message, level)
 end
-local function warn(message)
+local function notify_warn(message)
   notify(message, vim.log.levels.WARN)
 end
-local function error(message)
+local function notify_error(message)
   notify(message, vim.log.levels.ERROR)
 end
 
@@ -47,7 +47,7 @@ function M.setup(options)
 
   for key in pairs(options) do
     if config[key] == nil then
-      warn("unknown option: " .. key)
+      notify_warn("unknown option: " .. key)
     end
   end
 
@@ -64,12 +64,10 @@ local function vault(args, input)
   local res = vim.system(cmd, { cwd = cwd, stdin = input, text = true }):wait(config.command_timeout_ms)
 
   if res.code == 124 then
-    error("timed out: no vault password configured in " .. cwd .. "?")
-    return nil
+    return nil, "timed out: no vault password configured in " .. cwd .. "?"
   end
   if res.code ~= 0 then
-    error(vim.trim(res.stderr or ""))
-    return nil
+    return nil, vim.trim(res.stderr or "")
   end
   return res.stdout
 end
@@ -131,8 +129,8 @@ local function cursor_value_range()
 end
 
 local function replace_with_vault(srow, scol, erow, ecol, plain)
-  local out = vault({ "encrypt_string" }, plain)
-  if not out then return end
+  local out, err = vault({ "encrypt_string" }, plain)
+  if not out then return nil, err end
   local line = vim.api.nvim_buf_get_lines(0, srow, srow + 1, true)[1]
   local indent = string.rep(" ", #key_lead(line) + 2)
   local block = { "!vault |" }
@@ -147,21 +145,24 @@ local function replace_with_vault(srow, scol, erow, ecol, plain)
     ecol = -1
   end
   vim.api.nvim_buf_set_text(0, srow, scol, erow, ecol, block)
+  return true
 end
 
 function M.encrypt()
   local mode = vim.fn.mode()
+  local ok, err
   if mode == "v" then
     local srow, scol, erow, ecol = selection_range()
     local plain = table.concat(vim.api.nvim_buf_get_text(0, srow, scol, erow, ecol, {}), "\n")
-    replace_with_vault(srow, scol, erow, ecol, plain)
+    ok, err = replace_with_vault(srow, scol, erow, ecol, plain)
   elseif mode == "n" then
-    local r, err = cursor_value_range()
-    if not r then return warn(err) end
-    replace_with_vault(r[1], r[2], r[3], r[4], r.plain)
+    local r, error = cursor_value_range()
+    if not r then return notify_error(error) end
+    ok, err = replace_with_vault(r[1], r[2], r[3], r[4], r.plain)
   else
-    warn("use normal mode or a characterwise (v) selection")
+    return notify_error("use normal mode or a characterwise (v) selection")
   end
+  if not ok then notify_error(err) end
 end
 
 local function is_cipher_line(line)
@@ -177,7 +178,7 @@ local function decrypt_block()
     row = row - 1
   end
   if row < 1 or not lines[row]:find("!vault%s*|") then
-    return warn("cursor is not on a !vault block")
+    return nil, "cursor is not on a !vault block"
   end
 
   local blob, last = {}, row
@@ -186,9 +187,9 @@ local function decrypt_block()
     table.insert(blob, vim.trim(lines[i]))
     last = i
   end
-  if #blob == 0 then return warn("!vault block has no ciphertext") end
-  local plain = vault({ "decrypt", "--output", "-" }, table.concat(blob, "\n") .. "\n")
-  if not plain then return end
+  if #blob == 0 then return nil, "!vault block has no ciphertext" end
+  local plain, err = vault({ "decrypt", "--output", "-" }, table.concat(blob, "\n") .. "\n")
+  if not plain then return nil, err end
   return { header = row - 1, last = last - 1, lines = lines, plain = plain }
 end
 
@@ -199,8 +200,8 @@ local function yaml_scalar(s)
 end
 
 function M.decrypt()
-  local b = decrypt_block()
-  if not b then return end
+  local b, err = decrypt_block()
+  if not b then return notify_error(err) end
   local header = b.lines[b.header + 1]
   local s, e = header:find("!vault%s*|")
   local head, tail = header:sub(1, s - 1), header:sub(e + 1)
@@ -226,8 +227,8 @@ function M.decrypt()
 end
 
 function M.copy()
-  local b = decrypt_block()
-  if not b then return end
+  local b, err = decrypt_block()
+  if not b then return notify_error(err) end
   vim.fn.setreg("+", b.plain)
   local t = config.clipboard_timeout
   if t == 0 then
