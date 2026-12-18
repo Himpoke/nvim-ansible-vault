@@ -46,7 +46,8 @@ end)
 describe("encrypt (normal mode)", function()
   before_each(function()
     -- ansible-vault's own output: header plus 10-space indented cipher lines
-    result.stdout = "!vault |\n" .. table.concat(vim.tbl_map(function(c) return "          " .. c end, CIPHER), "\n") .. "\n"
+    local lines = vim.tbl_map(function(c) return "          " .. c end, CIPHER)
+    result.stdout = "!vault |\n" .. table.concat(lines, "\n") .. "\n"
   end)
 
   it("replaces a plain value, passing it over stdin only", function()
